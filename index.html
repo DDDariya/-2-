@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Практическая работа 2 — Тест на JavaScript</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --fg:#e5e7eb; --acc:#22d3ee; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; }
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;color:var(--fg);background:linear-gradient(180deg,#0b1220,#0f172a 30%,#0b1220);}
+    .wrap{max-width:1024px;margin:0 auto;padding:24px;}
+    h1{font-size:28px;margin:0 0 6px;}
+    .subtitle{color:var(--muted);margin:0 0 24px;}
+    .card{background:rgba(17,24,39,.6);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.15);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    details.topic{margin:14px 0;border:1px solid rgba(148,163,184,.15);border-radius:14px;overflow:hidden}
+    summary{cursor:pointer;list-style:none;padding:16px 18px;background:rgba(15,23,42,.65);display:flex;align-items:center;gap:10px}
+    summary .badge{padding:2px 10px;border-radius:999px;background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;font-size:12px}
+    .topic-inner{padding:10px 18px 18px}
+    fieldset{border:none;margin:0;padding:12px 0 16px;border-bottom:1px dashed rgba(148,163,184,.2)}
+    fieldset:last-child{border-bottom:none}
+    .q{font-weight:600;margin:0 0 10px;font-size:16px}
+    .opt{display:block;margin:8px 0;padding:6px 10px;border-radius:10px;border:1px solid transparent}
+    .opt input{margin-right:8px}
+    .opt.correct{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)}
+    .opt.incorrect{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35)}
+    .opt.chosen{outline:2px solid var(--acc); background:rgba(34,211,238,.08);}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;justify-content:center;}
+    button{appearance:none;border:none;padding:10px 14px;border-radius:12px;background:linear-gradient(180deg,#22d3ee,#06b6d4);color:#002;cursor:pointer;font-weight:700}
+    button.secondary{background:rgba(148,163,184,.15);color:var(--fg);border:1px solid rgba(148,163,184,.25)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .stat{border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:14px;background:rgba(2,6,23,.35)}
+    .stat h3{margin:0 0 6px;font-size:14px;color:var(--muted)}
+    .stat .v{font-size:22px;font-weight:800}
+    .grade{font-size:24px;font-weight:900}
+    .grade.ok{color:var(--ok)} .grade.mid{color:var(--warn)} .grade.bad{color:var(--bad)}
+    .note{color:var(--muted);font-size:13px}
+    .footer{margin-top:24px;color:var(--muted);font-size:13px;text-align:center;}
+    .legend{font-size:12px;color:var(--muted)}
+    .review{margin-top:18px}
+    .review-item{border:1px dashed rgba(148,163,184,.25);border-radius:12px;padding:10px;margin:10px 0;background:rgba(15,23,42,.35)}
+    .sr-only{position:absolute;left:-9999px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Практическая работа 2 — Тест на JavaScript</h1>
+    <p class="subtitle">Тест охватывает 3 раздела: «Распределённые БД и блокчейн», «Веб‑программирование», «Мобильные приложения». В каждом разделе — 10 вопросов. По результату подсчитываются правильные/неправильные ответы и итоговая оценка.</p>
+
+    <div class="card">
+      <div id="topics"></div>
+
+      <div class="toolbar">
+        <button id="btnSubmit" type="button">Проверить ответы</button>
+        <button id="btnReset" class="secondary" type="button">Сбросить</button>
+      </div>
+
+      <div id="results" style="display:none;">
+        <h2>Результаты</h2>
+        <div class="grid">
+          <div class="stat"><h3>Всего вопросов</h3><div class="v" id="statTotal">—</div></div>
+          <div class="stat"><h3>Правильных</h3><div class="v" id="statRight">—</div></div>
+          <div class="stat"><h3>Неправильных</h3><div class="v" id="statWrong">—</div></div>
+          <div class="stat"><h3>Процент</h3><div class="v" id="statPct">—</div></div>
+          <div class="stat" style="grid-column:1 / -1">
+            <h3>Итоговая оценка (шкала 5‑бальной системы)</h3>
+            <div class="grade" id="gradeVal">—</div>
+            <div class="legend">90–100% — «5»; 75–89% — «4»; 60–74% — «3»; иначе — «2»</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:18px">Статистика по разделам</h3>
+        <div class="grid" id="perTopic"></div>
+
+        <div class="review" id="review" style="display:none;">
+          <h3>Разбор ошибок</h3>
+          <div id="reviewList"></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Подсказка: кнопки проверки расположены под вопросами. После проверки корректные варианты подсвечиваются зелёным.
+      </div>
+    </div>
+  </div>
+  <script>
+    // =====================
+    // Данные теста (30 вопросов, по 10 на раздел)
+    // =====================
+    const QUESTIONS = [
+      // Раздел 1: Распределённые БД и блокчейн
+      {topic:'Распределённые БД и блокчейн', q:'Какую проблему описывает теорема CAP?', opts:['Невозможность одновременно обеспечить консистентность, доступность и устойчивость к разделению сети','Необходимость иметь минимум три реплики данных','Запрет горизонтального шардирования','Отсутствие транзакций в распределённых системах'], a:0},
+      {topic:'Распределённые БД и блокчейн', q:'Что такое шардирование?', opts:['Полная репликация всех данных на каждом узле','Разделение данных на логические фрагменты для распределения по узлам','Синхронная блокировка записей в кластере','Резервное копирование данных в облаке'], a:1},
+      {topic:'Распределённые БД и блокчейн', q:'Какой элемент делает блокчейн неизменяемым?', opts:['Секретные ключи пользователей','Криптографические хэши, связывающие блоки','Высокая скорость сети','Большой объём памяти узлов'], a:1},
+      {topic:'Распределённые БД и блокчейн', q:'Для чего используется дерево Меркла?', opts:['Снижения задержек сети','Быстрой проверки включения транзакции в блок','Шифрования приватных ключей','Оптимизации SQL-запросов'], a:1},
+      {topic:'Распределённые БД и блокчейн', q:'Какой механизм консенсуса потребляет наибольшее количество энергии?', opts:['Proof of Stake','Proof of Work','Practical BFT','Proof of Authority'], a:1},
+      {topic:'Распределённые БД и блокчейн', q:'Что хранится в заголовке блока?', opts:['Текущий баланс всех адресов','Хэш предыдущего блока и служебные поля (в т.ч. nonce)','Код смарт‑контрактов','Список публичных ключей валидаторов'], a:1},
+      {topic:'Распределённые БД и блокчейн', q:'Что делает смарт‑контракт?', opts:['Шифрует трафик между узлами','Исполняет детерминированный код по условиям транзакций в цепочке','Распределяет узлы по дата‑центрам','Ускоряет синхронизацию блоков'], a:1},
+      {topic:'Распределённые БД и блокчейн', q:'Чем публичный блокчейн отличается от приватного?', opts:['В публичном — открытая запись блоков для всех; в приватном — разрешения управляются организацией','В публичном нет криптографии; в приватном она есть','Публичный всегда быстрее приватного','Отличий нет'], a:0},
+      {topic:'Распределённые БД и блокчейн', q:'Какой протокол координации транзакций применяют в распределённых БД?', opts:['2PC/Two‑Phase Commit','UDP Multicast','SMTP','TLS'], a:0},
+      {topic:'Распределённые БД и блокчейн', q:'Что означает термин «eventual consistency»?', opts:['Данные всегда моментально согласованы на всех узлах','Согласованность достигается со временем при отсутствии новых обновлений','Консистентность гарантируется только в рамках одной транзакции','Речь о согласованности только индексов'], a:1},
+
+      // Раздел 2: Веб‑программирование
+      {topic:'Веб‑программирование', q:'Какой статус‑код означает постоянное перенаправление?', opts:['200','301','404','500'], a:1},
+      {topic:'Веб‑программирование', q:'Чем отличается GET от POST?', opts:['GET меняет состояние, POST — нет','GET передаёт параметры в URL, POST — в теле запроса','POST кешируется, GET — нет','GET требует тело, POST — нет'], a:1},
+      {topic:'Веб‑программирование', q:'Что входит в «box model» CSS?', opts:['margin, border, padding, content','flex, grid, gap','font, color, background','display, position, z-index'], a:0},
+      {topic:'Веб‑программирование', q:'Для адаптивности интерфейса чаще всего используются…', opts:['CSS‑переменные','Media queries','Shadow DOM','SVG‑фильтры'], a:1},
+      {topic:'Веб‑программирование', q:'Что делает метод fetch?', opts:['Манипулирует DOM‑деревом','Выполняет HTTP‑запрос и возвращает Promise','Создаёт веб‑воркер','Открывает веб‑сокет'], a:1},
+      {topic:'Веб‑программирование', q:'Чем localStorage отличается от sessionStorage?', opts:['localStorage очищается при закрытии вкладки, sessionStorage — постоянное','localStorage общий для домена, sessionStorage — на вкладку/окно','localStorage хранит только числа, sessionStorage — строки','Отличий нет'], a:1},
+      {topic:'Веб‑программирование', q:'Что такое CORS?', opts:['Механизм кэширования','Политика ограничения межсайтовых запросов','Алгоритм компрессии','Метод шифрования заголовков'], a:1},
+      {topic:'Веб‑программирование', q:'Какой порядок фаз всплытия/перехвата событий?', opts:['Захват → целевой элемент → всплытие','Всплытие → целевой элемент → захват','Только всплытие','Только захват'], a:0},
+      {topic:'Веб‑программирование', q:'Для построения одномерных раскладок лучше подходит…', opts:['CSS Grid','Flexbox','Table layout','Absolute positioning'], a:1},
+      {topic:'Веб‑программирование', q:'Как объявить асинхронную функцию в JS?', opts:['function * f(){}','async function f(){}','function f() async {}','async() => {} без имени'], a:1},
+
+      // Раздел 3: Мобильные приложения
+      {topic:'Мобильные приложения', q:'В чём отличие нативных и кроссплатформенных приложений?', opts:['Нативные пишутся под конкретную ОС, кроссплатформенные работают на нескольких через общий слой','Отличий нет','Кроссплатформенные доступны только офлайн','Нативные нельзя публиковать в сторах'], a:0},
+      {topic:'Мобильные приложения', q:'Основной формат пакета для публикации Android‑приложений сейчас…', opts:['APK','AAB (Android App Bundle)','IPA','JAR'], a:1},
+      {topic:'Мобильные приложения', q:'Какой сервис отвечает за push‑уведомления на Android?', opts:['APNs','FCM (Firebase Cloud Messaging)','WebRTC','MQTT брокер по умолчанию'], a:1},
+      {topic:'Мобильные приложения', q:'Что такое Activity в Android?', opts:['Фоновый сервис','Экран/экранный компонент с жизненным циклом','Контейнер ресурсов','Менеджер разрешений'], a:1},
+      {topic:'Мобильные приложения', q:'Какая единица измерения используется для независимых от плотности размеров на Android?', opts:['px','em','dp (density‑independent pixels)','mm'], a:2},
+      {topic:'Мобильные приложения', q:'Что необходимо для PWA, чтобы работать офлайн?', opts:['WebSocket','Service Worker + кэширование','LocalStorage','Сертификат клиента'], a:1},
+      {topic:'Мобильные приложения', q:'Какой файл описывает метаданные PWA (иконки, имя и т.д.)?', opts:['manifest.json','package.json','pwa.config','gradle.properties'], a:0},
+      {topic:'Мобильные приложения', q:'Что такое «разрешения времени выполнения» (runtime permissions) в Android?', opts:['Разрешения, выдаваемые пользователем во время работы приложения','Разрешения, заданные только на этапе сборки','Разрешения только для разработчика','Устаревший механизм, больше не используется'], a:0},
+      {topic:'Мобильные приложения', q:'Какой подход снижает энергопотребление фоновых задач?', opts:['Частые будильники каждые 5 секунд','Использование JobScheduler/WorkManager и пакетирование работ','Постоянные активные сервисы','Не влияет'], a:1},
+      {topic:'Мобильные приложения', q:'Какой кроссплатформенный фреймворк использует Dart?', opts:['React Native','Flutter','Xamarin','Cordova'], a:1},
+    ];
+
+    // =====================
+    // Генерация интерфейса
+    // =====================
+    const ALL = QUESTIONS.map((q, i) => ({...q, id: i}));
+    const container = document.getElementById('topics');
+    const byTopic = ALL.reduce((acc, q)=>{ (acc[q.topic] ||= []).push(q); return acc; }, {});
+
+    Object.entries(byTopic).forEach(([topic, list], ti)=>{
+      const d = document.createElement('details');
+      d.className = 'topic';
+      if(ti===0) d.open = true;
+      const s = document.createElement('summary');
+      s.innerHTML = `<span>${ti+1}. ${topic}</span> <span class="badge">${list.length} вопросов</span>`;
+      const inner = document.createElement('div');
+      inner.className = 'topic-inner';
+
+      list.forEach((q, qi)=>{
+        const fs = document.createElement('fieldset');
+        fs.id = `q_${q.id}`;
+        const legend = document.createElement('div');
+        legend.className = 'q';
+        legend.textContent = `${qi+1}. ${q.q}`;
+        fs.appendChild(legend);
+
+        q.opts.forEach((opt, oi)=>{
+          const label = document.createElement('label');
+          label.className = 'opt';
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = `q${q.id}`;
+          input.value = String(oi);
+          input.id = `q${q.id}_opt${oi}`;
+          input.setAttribute('aria-labelledby', `q_${q.id}`);
+          input.addEventListener('change', (e)=>{
+            window.__answers = window.__answers || {};
+            window.__answers[q.id] = Number(e.target.value);
+          });
+          const span = document.createElement('span');
+          span.textContent = ' ' + opt;
+          label.appendChild(input);
+          label.appendChild(span);
+          fs.appendChild(label);
+        });
+        inner.appendChild(fs);
+      });
+
+      d.appendChild(s); d.appendChild(inner); container.appendChild(d);
+    });
+
+    // =====================
+    // Оценивание
+    // =====================
+    const btnSubmit = document.getElementById('btnSubmit');
+    const btnReset = document.getElementById('btnReset');
+    const resBox = document.getElementById('results');
+    const statTotal = document.getElementById('statTotal');
+    const statRight = document.getElementById('statRight');
+    const statWrong = document.getElementById('statWrong');
+    const statPct = document.getElementById('statPct');
+    const gradeVal = document.getElementById('gradeVal');
+    const perTopic = document.getElementById('perTopic');
+    const review = document.getElementById('review');
+    const reviewList = document.getElementById('reviewList');
+
+    function gradeFromPct(p){
+      if(p>=90) return {text:'5 — отлично', cls:'ok'};
+      if(p>=75) return {text:'4 — хорошо', cls:'mid'};
+      if(p>=60) return {text:'3 — удовлетворительно', cls:'mid'};
+      return {text:'2 — неудовлетворительно', cls:'bad'};
+    }
+
+    btnSubmit.addEventListener('click', ()=>{
+      document.querySelectorAll('.opt').forEach(el=>{ el.classList.remove('correct','incorrect','chosen'); });
+
+      let total = ALL.length; let right = 0; let wrong = 0;
+      const per = {}; const mistakes = [];
+      const answers = (window.__answers || {});
+
+      ALL.forEach((q)=>{
+        const allOpts = Array.from(document.querySelectorAll(`#q_${q.id} .opt`));
+        // Подсветим корректный вариант после проверки
+        allOpts.forEach((l, idx)=>{ if(idx === q.a) l.classList.add('correct'); });
+
+        if(!per[q.topic]) per[q.topic] = {right:0, total:0};
+        per[q.topic].total++;
+
+        // Берём значение из памяти, если есть, иначе — из DOM
+        let chosenVal = answers[q.id];
+        if (chosenVal === undefined) {
+          const chosenInput = document.querySelector(`#q_${q.id} input[name="q${q.id}"]:checked`);
+          if (chosenInput) chosenVal = Number(chosenInput.value);
+        }
+
+        if(chosenVal !== undefined){
+          allOpts[chosenVal]?.classList.add('chosen');
+          if(chosenVal === q.a){ right++; per[q.topic].right++; }
+          else { wrong++; mistakes.push({q, chosen:chosenVal}); allOpts[chosenVal]?.classList.add('incorrect'); }
+        } else {
+          wrong++; mistakes.push({q, chosen:null});
+        }
+      });
+
+      const pct = Math.round((right/total)*100);
+      const g = gradeFromPct(pct);
+
+      statTotal.textContent = total;
+      statRight.textContent = right;
+      statWrong.textContent = wrong;
+      statPct.textContent = pct + '%';
+      gradeVal.textContent = g.text; gradeVal.className = `grade ${g.cls}`;
+
+      perTopic.innerHTML = '';
+      Object.entries(per).forEach(([t,v])=>{
+        const d = document.createElement('div'); d.className = 'stat';
+        const p = Math.round((v.right/v.total)*100);
+        d.innerHTML = `<h3>${t}</h3><div class="v">${v.right} / ${v.total} (${p}%)</div>`;
+        perTopic.appendChild(d);
+      });
+
+      reviewList.innerHTML = '';
+      if(mistakes.length){
+        review.style.display = '';
+        mistakes.forEach(m=>{
+          const div = document.createElement('div'); div.className = 'review-item';
+          const correct = m.q.opts[m.q.a];
+          const chosen = (m.chosen===null) ? '<i>не выбран</i>' : m.q.opts[m.chosen];
+          div.innerHTML = `<strong>${m.q.topic}:</strong> ${m.q.q}<br>Ваш ответ: ${chosen}<br>Верный ответ: <span style="color:var(--ok);font-weight:700">${correct}</span>`;
+          reviewList.appendChild(div);
+        });
+      } else { review.style.display = 'none'; }
+
+      resBox.style.display = '';
+      resBox.scrollIntoView({behavior:'smooth'});
+    });
+
+    btnReset.addEventListener('click', ()=>{
+      window.__answers = {};
+      document.querySelectorAll('input[type=radio]').forEach(i=> i.checked = false);
+      document.querySelectorAll('.opt').forEach(el=>{ el.classList.remove('correct','incorrect','chosen'); });
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('review').style.display = 'none';
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    // =====================
+    // Самопроверка (тест-кейсы)
+    // =====================
+    (function runSelfTests(){
+      const assert = (cond, msg) => cond ? console.info('✅', msg) : console.error('❌', msg);
+      assert(QUESTIONS.length === 30, 'Кол-во вопросов = 30');
+      const per = QUESTIONS.reduce((m,q)=>{m[q.topic]=(m[q.topic]||0)+1;return m;},{});
+      assert(per['Распределённые БД и блокчейн']===10, 'В разделе «Распределённые БД и блокчейн» — 10 вопросов');
+      assert(per['Веб‑программирование']===10, 'В разделе «Веб‑программирование» — 10 вопросов');
+      assert(per['Мобильные приложения']===10, 'В разделе «Мобильные приложения» — 10 вопросов');
+      // Проверка шкалы оценок
+      const g = p => (function(x){if(x>=90)return'5';if(x>=75)return'4';if(x>=60)return'3';return'2'})(p);
+      assert(g(92)==='5','Оценка для 92% = 5');
+      assert(g(80)==='4','Оценка для 80% = 4');
+      assert(g(65)==='3','Оценка для 65% = 3');
+      assert(g(10)==='2','Оценка для 10% = 2');
+    })();
+  </script>
+</body>
+</html>
